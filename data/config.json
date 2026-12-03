@@ -1,0 +1,31 @@
+{
+  "title": "Helsinki → Nuorgam",
+  "goalKm": 1110,
+  "startDate": "2026-11-23",
+  "endDate": "2027-03-31",
+  "sports": {
+    "juoksu": { "label": "Juoksu", "color": "#e4572e" },
+    "hiihto": { "label": "Hiihto", "color": "#2e86de" },
+    "soutu":  { "label": "Soutu",  "color": "#17a589" }
+  },
+  "start": { "name": "Helsinki", "lat": 60.1699, "lon": 24.9384 },
+  "finish": { "name": "Nuorgam", "lat": 70.0806, "lon": 27.8667 },
+  "waypoints": [
+    { "name": "Järvenpää",       "lat": 60.4737, "lon": 25.0899 },
+    { "name": "Lahden korkeus",  "lat": 60.9827, "lon": 25.6615 },
+    { "name": "Jyväskylä",       "lat": 62.2426, "lon": 25.7473 },
+    { "name": "Äänekoski",       "lat": 62.6036, "lon": 25.7255 },
+    { "name": "Viitasaari",      "lat": 63.0745, "lon": 25.8597 },
+    { "name": "Pihtipudas",      "lat": 63.3697, "lon": 25.5752 },
+    { "name": "Kärsämäki",       "lat": 63.9776, "lon": 25.7578 },
+    { "name": "Muhos",           "lat": 64.8073, "lon": 25.9937 },
+    { "name": "Ranua",           "lat": 65.9286, "lon": 26.5186 },
+    { "name": "Napapiiri",       "lat": 66.5634, "lon": 26.5592 },
+    { "name": "Sodankylä",       "lat": 67.4166, "lon": 26.5895 },
+    { "name": "Vuotso",          "lat": 68.0866, "lon": 27.1049 },
+    { "name": "Saariselkä",      "lat": 68.4211, "lon": 27.4126 },
+    { "name": "Ivalo",           "lat": 68.6577, "lon": 27.5397 },
+    { "name": "Inari",           "lat": 68.9056, "lon": 27.0283 },
+    { "name": "Kaamanen",        "lat": 69.1018, "lon": 27.2034 }
+  ]
+}

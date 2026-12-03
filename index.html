@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helsinki → Nuorgam</title>
+  <meta name="description" content="Juosten, hiihtäen ja soutaen Helsingistä Nuorgamiin linnuntietä, 1110 km, 31.3.2027 mennessä.">
+  <meta property="og:title" content="Helsinki → Nuorgam, 1110 km">
+  <meta property="og:description" content="Juosten, hiihtäen ja soutaen linnuntietä 31.3.2027 mennessä. Katso missä mennään.">
+  <meta name="theme-color" content="#0f1b2d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Helsinki <span class="arrow">→</span> Nuorgam</h1>
+    <p class="sub" id="sub">Juoksu, hiihto ja soutu linnuntietä</p>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <div class="big"><span id="kmDone">–</span><span class="unit"> / <span id="kmGoal">1110</span> km</span></div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div><div class="bar-target" id="barTarget" title="Tavoitetahti tänään"></div></div>
+      <div class="hero-meta">
+        <span id="pct">–</span>
+        <span id="dayInfo">–</span>
+      </div>
+    </section>
+
+    <section class="card status" id="statusCard">
+      <div class="status-head">
+        <span class="badge" id="statusBadge">–</span>
+        <span id="statusText"></span>
+      </div>
+      <dl class="stats">
+        <div><dt>Tavoite tänään</dt><dd id="sTarget">–</dd></div>
+        <div><dt>Tarvittava tahti nyt</dt><dd id="sNeed">–</dd></div>
+        <div><dt>Toteutunut tahti</dt><dd id="sAvg">–</dd></div>
+        <div><dt>Ennuste maaliin</dt><dd id="sEta">–</dd></div>
+      </dl>
+      <p class="fine" id="sFine"></p>
+    </section>
+
+    <section class="card">
+      <h2>Missä mennään</h2>
+      <p class="where" id="where">–</p>
+      <div id="map" aria-label="Kartta reitistä Helsingistä Nuorgamiin"></div>
+    </section>
+
+    <section class="card">
+      <h2>Välitavoitteet</h2>
+      <ul class="milestones" id="milestones"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Etapit</h2>
+      <ol class="stops" id="stops"></ol>
+    </section>
+
+    <section class="card">
+      <h2>Viikot</h2>
+      <p class="fine">Viikkotavoite <span id="weekTarget">–</span> km (katkoviiva). Alla viikkonumerot.</p>
+      <div class="weeks" id="weeks"></div>
+    </section>
+
+    <section class="card">
+      <h2>Lajit</h2>
+      <div class="split" id="split"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Kirjaukset</h2>
+      <ul class="log" id="log"></ul>
+      <button class="more" id="showAll" hidden></button>
+    </section>
+  </main>
+
+  <footer class="foot">Etäisyys lasketaan isoympyrää pitkin Helsingistä Nuorgamiin. Karttadata © OpenStreetMap.</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

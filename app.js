@@ -120,7 +120,7 @@
     ? `<div class="thought" title="${esc(lastNote)}"><span class="t-text">${esc(lastNote)}</span><i class="t-d1"></i><i class="t-d2"></i></div>`
     : "";
 
-  const faceTitle = lastFeel != null ? `Joel on tässä · fiilis ${lastFeel}/10` : "Joel on tässä";
+  const faceTitle = lastFeel != null ? `Joel on tässä. Fiilis ${lastFeel}/10.` : "Joel on tässä";
   const faceHtml = () => faceUrl
     ? `<img class="face" src="${esc(faceUrl)}" alt="${faceTitle}" title="${faceTitle}">`
     : `<div class="face ph" role="img" aria-label="${faceTitle}">J</div>`;
@@ -232,8 +232,8 @@
   }
 
   $("stopsSum").innerHTML = nextStop
-    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>`
-    : `Kaikki ${stops.length} etappia ohitettu`;
+    ? `${passed.length} / ${stops.length} ohitettu. Seuraavana <b>${esc(nextStop.name)}</b>.`
+    : `Kaikki ${stops.length} etappia ohitettu.`;
 
   $("where").innerHTML = done >= goal
     ? `Perillä Nuorgamissa!`
@@ -252,14 +252,14 @@
       side = `${fmtKm(Math.max(0, km - done))} jäljellä<br>${fmt(Math.max(0, km - done) / Math.max(1, dl))} km/pv`;
       if (!nextMsMarked) {
         cls = "next"; nextMsMarked = true;
-        msSum = `seuraava ${fiDate(t)}`;
+        msSum = `Seuraava ${fiDate(t)}`;
       }
     }
     const near = stops.reduce((a, s) => (Math.abs(s.km - km) < Math.abs(a.km - km) ? s : a));
     return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${fiDate(t, true)} · ${fmtKm(km, 0)}</b><small>${t === end ? esc(B.name) : `lähin etappi: ${esc(near.name)}`}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
   const msDone = ms.filter((t) => { const r = reachedOn(msKm(t)); return r && r <= t; }).length;
-  $("msSum").textContent = `${msDone} / ${ms.length} saavutettu` + (msSum ? ` · ${msSum}` : "");
+  $("msSum").textContent = `${msDone} / ${ms.length} saavutettu.` + (msSum ? ` ${msSum}` : "");
 
   // ---------- lajit ----------
   $("split").innerHTML = sports.map((k) => `<span data-w="${done ? (bySport[k] / done) * 100 : 0}" style="background:${cfg.sports[k].color}"></span>`).join("");
@@ -272,8 +272,8 @@
   const feelStyle = (f) => f >= 7 ? "background:var(--ok-bg);color:var(--ok)" : f <= 3 ? "background:var(--bad-bg);color:var(--bad)" : "background:var(--bg);color:var(--muted)";
   const lastE = entries[entries.length - 1];
   $("logSum").textContent = lastE
-    ? `${entries.length} kirjausta · viimeisin ${fiDate(lastE.t)}`
-    : "Ei vielä kirjauksia";
+    ? `${entries.length} kirjausta. Viimeisin ${fiDate(lastE.t)}`
+    : "Ei vielä kirjauksia.";
   const SHOW = 10;
   $("log").innerHTML = [...entries].reverse().map((e, i) => {
     const chips = sports.filter((k) => e[k]).map((k) => `<span class="chip"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label} ${fmt(e[k] / 1000, 2)} km</span>`).join("");

@@ -91,7 +91,6 @@ h2 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: va
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
 #statusText { font-style: italic; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 16px 0 0; }
-.stats div:last-child { grid-column: 1 / -1; }
 .stats div { border-top: 1px solid var(--line); padding: 10px 0 0; }
 .stats dt { color: var(--muted); font-family: var(--title); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
 .stats dd { margin: 4px 0 0; font-family: var(--title); font-size: 22px; }
@@ -172,8 +171,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 }
 
 @media (min-width: 700px) {
-  .stats { grid-template-columns: repeat(3, 1fr); }
-  .stats div:last-child { grid-column: auto; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
   #map { height: 560px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -2,33 +2,44 @@
 (async function () {
   const R = 6371.0;
   const DAY = 86400000;
+  const ANIM_MS = 1800;
   const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- apufunktiot ----------
   const fmt = (n, d = 1) => n.toLocaleString("fi-FI", { minimumFractionDigits: d, maximumFractionDigits: d });
   const fmtKm = (n, d = 1) => `${fmt(n, d)} km`;
   const parseDate = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
-  const isoDate = (t) => new Date(t).toISOString().slice(0, 10);
-  const fiDate = (t, year = false) => {
-    const d = new Date(t);
-    return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${year ? d.getUTCFullYear() : ""}`;
-  };
+  const fiDate = (t, year = false) => { const d = new Date(t); return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${year ? d.getUTCFullYear() : ""}`; };
+  const MONTHS = ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"];
   const daysBetween = (a, b) => Math.round((b - a) / DAY);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
   const helsinkiToday = () => {
     const q = new URLSearchParams(location.search).get("today"); // testausta varten: ?today=2027-01-15
     if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return parseDate(q);
-    const s = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(new Date());
-    return parseDate(s);
+    return parseDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(new Date()));
   };
   const isoWeek = (t) => {
     const d = new Date(t);
-    const day = (d.getUTCDay() + 6) % 7;
-    d.setUTCDate(d.getUTCDate() - day + 3);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3);
     const firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
     return 1 + Math.round(((d - firstThu) / DAY - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
   };
   const mondayOf = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* ei tallennusta */ } },
+  };
+  // Animoi arvoa 0 → 1 ja kutsuu fn(edistyminen)
+  const animate = (fn, ms = ANIM_MS, delay = 0) => {
+    if (reduceMotion) { fn(1); return; }
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = (now) => { const x = Math.min(1, (now - t0) / ms); fn(ease(x)); if (x < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, delay);
+  };
 
   // Isoympyrä
   const rad = (x) => (x * Math.PI) / 180, deg = (x) => (x * 180) / Math.PI;
@@ -50,7 +61,6 @@
     const z = A * Math.sin(la1) + B * Math.sin(la2);
     return { lat: deg(Math.atan2(z, Math.hypot(x, y))), lon: deg(Math.atan2(y, x)) };
   };
-  // Kuinka pitkälle reitillä (km) piste projisoituu
   const alongTrack = (a, b, p) => {
     const d13 = dist(a, p) / R;
     const xt = Math.asin(Math.sin(d13) * Math.sin(bearing(a, p) - bearing(a, b)));
@@ -76,31 +86,64 @@
   const totalDays = daysBetween(start, end) + 1;
   const perDay = goal / totalDays;
   const today = helsinkiToday();
-  const dayIdx = Math.max(0, Math.min(totalDays, daysBetween(start, today) + 1)); // monesko päivä (tänään mukaan lukien)
+  const dayIdx = Math.max(0, Math.min(totalDays, daysBetween(start, today) + 1));
 
   const entries = log
     .map((e) => ({ ...e, t: parseDate(e.date), km: sports.reduce((s, k) => s + (e[k] || 0), 0) / 1000 }))
     .sort((a, b) => a.t - b.t);
   const done = entries.reduce((s, e) => s + e.km, 0);
   const bySport = Object.fromEntries(sports.map((k) => [k, entries.reduce((s, e) => s + (e[k] || 0), 0) / 1000]));
-  // Päivä, jolloin kumulatiivinen matka ylitti km-määrän
   const reachedOn = (km) => { let c = 0; for (const e of entries) { c += e.km; if (c >= km - 1e-9) return e.t; } return null; };
   const doneBy = (t) => entries.filter((e) => e.t <= t).reduce((s, e) => s + e.km, 0);
-
-  // ---------- hero ----------
   const frac = Math.min(done / goal, 1);
   const targetToday = goal * (dayIdx / totalDays);
-  $("kmDone").textContent = fmt(done);
+  const loggedToday = entries.some((e) => e.t === today);
+
+  // ---------- naama ----------
+  const faceUrl = await new Promise((res) => {
+    if (!cfg.face) return res(null);
+    const img = new Image();
+    img.onload = () => res(cfg.face);
+    img.onerror = () => res(null);
+    img.src = cfg.face;
+  });
+  const faceHtml = () => faceUrl
+    ? `<div class="face" style="background-image:url('${esc(faceUrl)}')" role="img" aria-label="Olet tässä"></div>`
+    : `<div class="face" role="img" aria-label="Olet tässä">J</div>`;
+
+  // ---------- hero ----------
   $("kmGoal").textContent = fmt(goal, 0);
-  $("barFill").style.width = `${frac * 100}%`;
-  $("barTarget").style.left = `${Math.min(targetToday / goal, 1) * 100}%`;
+  $("sub").textContent = `Juosten, hiihtäen ja soutaen ${fiDate(start, true)}–${fiDate(end, true)}.`;
   $("pct").textContent = `${fmt(frac * 100)} % matkasta`;
   $("dayInfo").textContent = today < start ? `Alkaa ${fiDate(start, true)}` : today > end ? "Aika päättyi" : `Päivä ${dayIdx} / ${totalDays}`;
-  $("sub").textContent = `${fmtKm(goal, 0)} linnuntietä juosten, hiihtäen ja soutaen · ${fiDate(start, true)}–${fiDate(end, true)}`;
+  $("trackTarget").style.left = `${Math.min(targetToday / goal, 1) * 100}%`;
+  $("trackFace").innerHTML = faceHtml();
+  animate((x) => {
+    $("kmDone").textContent = fmt(done * x);
+    $("trackFill").style.width = `${frac * x * 100}%`;
+    $("trackFace").style.left = `${frac * x * 100}%`;
+  }, ANIM_MS, 450);
+
+  // Kuukausisegmentit
+  const ms = [];
+  for (let y = new Date(start).getUTCFullYear(), m = new Date(start).getUTCMonth(); ; m++) {
+    const t = Date.UTC(y, m + 1, 0);
+    if (t >= end) break;
+    if (t > start) ms.push(t);
+  }
+  ms.push(end);
+  const msKm = (t) => Math.min(goal, goal * ((daysBetween(start, t) + 1) / totalDays));
+  $("segs").innerHTML = ms.map((t, i) => {
+    const lo = i ? msKm(ms[i - 1]) : 0, hi = msKm(t);
+    const fill = Math.max(0, Math.min(1, (done - lo) / (hi - lo)));
+    const r = reachedOn(hi);
+    const cls = r && r <= t ? "ok" : t < today ? "bad" : (i === 0 || ms[i - 1] < today) ? "now" : "";
+    return `<div class="seg ${cls}" title="${fiDate(t, true)}: ${fmtKm(hi, 0)}"><div class="bar"><i data-w="${fill * 100}"></i></div><small>${MONTHS[new Date(t).getUTCMonth()]}</small></div>`;
+  }).join("");
+  setTimeout(() => document.querySelectorAll("#segs i").forEach((el) => (el.style.width = `${el.dataset.w}%`)), 700);
 
   // ---------- tahti ----------
   const diff = done - targetToday;
-  const loggedToday = entries.some((e) => e.t === today);
   const daysLeft = Math.max(0, totalDays - dayIdx + (loggedToday ? 0 : 1));
   const left = Math.max(0, goal - done);
   const need = daysLeft > 0 ? left / daysLeft : Infinity;
@@ -110,14 +153,14 @@
 
   const badge = $("statusBadge");
   if (done >= goal) {
-    badge.textContent = "Maalissa!"; badge.className = "badge good";
+    badge.textContent = "Maalissa"; badge.className = "badge good";
     $("statusText").textContent = `Nuorgam saavutettu ${fiDate(reachedOn(goal), true)}.`;
   } else if (diff >= 0) {
     badge.textContent = `+${fmtKm(diff)}`; badge.className = "badge good";
-    $("statusText").textContent = "Aikataulussa, tavoitetahtia edellä";
+    $("statusText").textContent = "Aikataulussa, tavoitetahtia edellä.";
   } else {
     badge.textContent = `−${fmtKm(-diff)}`; badge.className = "badge bad";
-    $("statusText").textContent = "Jäljessä tavoitetahdista";
+    $("statusText").textContent = "Jäljessä tavoitetahdista.";
   }
   $("sTarget").textContent = fmtKm(targetToday);
   $("sNeed").textContent = isFinite(need) ? `${fmt(need)} km/pv` : "–";
@@ -141,32 +184,25 @@
     { ...B, km: goal },
   ].sort((a, b) => a.km - b.km);
   const nextStop = stops.find((s) => s.km > done);
-  const prevStop = [...stops].reverse().find((s) => s.km <= done);
+  const passed = stops.filter((s) => s.km <= done);
+  const prevStop = passed[passed.length - 1];
   $("stops").innerHTML = stops.map((s) => {
     const r = s.km <= done ? reachedOn(s.km) : null;
-    const cls = r ? "done" : s === nextStop ? "next" : "";
-    const side = r ? `✓ ${fiDate(r)}` : `${fmtKm(s.km - done)} jäljellä`;
+    const cls = r ? "done" : s === nextStop ? "next" : "future";
+    const side = r ? `✓ ${fiDate(r)}` : `${fmtKm(s.km - done)}<br>jäljellä`;
     return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${esc(s.name)}</b><small>${fmtKm(s.km, 0)}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
 
   $("where").innerHTML = done >= goal
-    ? `Perillä Nuorgamissa! 🎉`
+    ? `Perillä Nuorgamissa!`
     : `${prevStop ? `Ohitettu viimeksi <b>${esc(prevStop.name)}</b>. ` : `Lähtö <b>${esc(A.name)}</b>. `}Seuraavana <b>${esc(nextStop.name)}</b>, matkaa ${fmtKm(nextStop.km - done)}.`;
 
-  // ---------- välitavoitteet (kuukausien loput + maali) ----------
-  const ms = [];
-  for (let y = new Date(start).getUTCFullYear(), m = new Date(start).getUTCMonth(); ; m++) {
-    const t = Date.UTC(y, m + 1, 0); // kuun viimeinen päivä
-    if (t >= end) break;
-    if (t > start) ms.push(t);
-  }
-  ms.push(end);
+  // ---------- välitavoitteet ----------
   let nextMsMarked = false;
   $("milestones").innerHTML = ms.map((t) => {
-    const n = daysBetween(start, t) + 1;
-    const km = Math.min(goal, goal * (n / totalDays));
+    const km = msKm(t);
     const r = reachedOn(km);
-    let cls = "", side;
+    let cls = "future", side;
     if (r && r <= t) { cls = "done"; side = `✓ ${fiDate(r)}`; }
     else if (t < today) { cls = "missed"; side = `jäi vajaaksi<br>${fmtKm(km - doneBy(t))}`; }
     else {
@@ -175,8 +211,7 @@
       if (!nextMsMarked) { cls = "next"; nextMsMarked = true; }
     }
     const near = stops.reduce((a, s) => (Math.abs(s.km - km) < Math.abs(a.km - km) ? s : a));
-    const label = t === end ? `${fmtKm(goal, 0)}` : `${fmtKm(km, 0)}`;
-    return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${fiDate(t, true)} mennessä ${label}</b><small>${t === end ? esc(B.name) : `lähin etappi: ${esc(near.name)}`}</small></span><span class="li-side">${side}</span></li>`;
+    return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${fiDate(t, true)} · ${fmtKm(km, 0)}</b><small>${t === end ? esc(B.name) : `lähin etappi: ${esc(near.name)}`}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
 
   // ---------- viikot ----------
@@ -188,54 +223,105 @@
     weeks.push({ w, total: es.reduce((s, e) => s + e.km, 0), parts: sports.map((k) => es.reduce((s, e) => s + (e[k] || 0), 0) / 1000) });
   }
   const maxW = Math.max(weekTarget * 1.25, ...weeks.map((x) => x.total));
-  const wEl = $("weeks");
-  const plotH = 150 - 18 - 20 - 16; // korkeus − padding − label − arvo
-  wEl.innerHTML = weeks.map((x) => {
+  const plotH = 160 - 18 - 20 - 18;
+  $("weeks").innerHTML = weeks.map((x, i) => {
     const h = (x.total / maxW) * plotH;
-    const segs = x.parts.map((p, i) => p > 0 ? `<span style="height:${(p / Math.max(x.total, 1e-9)) * 100}%;background:${cfg.sports[sports[i]].color}"></span>` : "").join("");
-    return `<div class="wk"><span class="wk-val">${fmt(x.total, 0)}</span><div class="wk-bar" style="height:${Math.max(h, 2)}px">${segs}</div><span class="wk-lbl">${isoWeek(x.w)}</span></div>`;
-  }).join("") + `<div class="wk-line" style="bottom:${20 + (weekTarget / maxW) * plotH}px"></div>`;
+    const segs = x.parts.map((p, j) => p > 0 ? `<span style="height:${(p / x.total) * 100}%;background:${cfg.sports[sports[j]].color}"></span>` : "").join("");
+    return `<div class="wk"><span class="wk-val">${fmt(x.total, 0)}</span><div class="wk-bar" style="height:${Math.max(h, 2)}px;--d:${0.9 + i * 0.06}s">${segs}</div><span class="wk-lbl">${isoWeek(x.w)}</span></div>`;
+  }).join("") + `<div class="wk-line" style="bottom:${21 + (weekTarget / maxW) * plotH}px"></div>`;
 
   // ---------- lajit ----------
-  $("split").innerHTML = sports.map((k) => done > 0 ? `<span style="width:${(bySport[k] / done) * 100}%;background:${cfg.sports[k].color}"></span>` : "").join("");
+  $("split").innerHTML = sports.map((k) => `<span data-w="${done ? (bySport[k] / done) * 100 : 0}" style="background:${cfg.sports[k].color}"></span>`).join("");
+  setTimeout(() => document.querySelectorAll("#split span").forEach((el) => (el.style.width = `${el.dataset.w}%`)), 900);
   $("legend").innerHTML = sports.map((k) =>
-    `<li><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label} ${fmtKm(bySport[k])} <span style="color:var(--muted)">(${fmt(done ? (bySport[k] / done) * 100 : 0, 0)} %)</span></li>`
+    `<li><div class="lbl"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label}</div><div class="val">${fmt(bySport[k])}</div><div class="pct">${fmt(done ? (bySport[k] / done) * 100 : 0, 0)} % · km</div></li>`
   ).join("");
 
   // ---------- kirjaukset ----------
-  const feelColor = (f) => `hsl(${(f - 1) * 13}, 70%, 42%)`;
+  const feelStyle = (f) => f >= 7 ? "background:var(--ok-bg);color:var(--ok)" : f <= 3 ? "background:var(--bad-bg);color:var(--bad)" : "background:var(--bg);color:var(--muted)";
   const SHOW = 10;
   $("log").innerHTML = [...entries].reverse().map((e, i) => {
-    const chips = sports.filter((k) => e[k]).map((k) => `<span class="chip" style="background:${cfg.sports[k].color}">${cfg.sports[k].label} ${fmt(e[k] / 1000, 2)} km</span>`).join("");
-    const feel = e.fiilis != null ? `<span class="feel" style="color:${feelColor(e.fiilis)}">Fiilis ${e.fiilis}/10</span>` : "";
-    return `<li${i >= SHOW ? ' hidden' : ''}><div class="log-head"><b>${fiDate(e.t, true)} · ${fmtKm(e.km, 2)}</b>${feel}</div><div class="chips">${chips}</div>${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</li>`;
+    const chips = sports.filter((k) => e[k]).map((k) => `<span class="chip"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label} ${fmt(e[k] / 1000, 2)} km</span>`).join("");
+    const feel = e.fiilis != null ? `<span class="feel" style="${feelStyle(e.fiilis)}">Fiilis ${e.fiilis}/10</span>` : "";
+    return `<li${i >= SHOW ? " hidden" : ""}><div class="log-head"><b>${fiDate(e.t, true)} · ${fmtKm(e.km, 2)}</b>${feel}</div><div class="chips">${chips}</div>${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</li>`;
   }).join("") || `<li>Ei vielä kirjauksia.</li>`;
   if (entries.length > SHOW) {
     const btn = $("showAll");
     btn.hidden = false;
-    btn.textContent = `Näytä kaikki ${entries.length} kirjausta`;
+    btn.innerHTML = `Näytä kaikki ${entries.length} <span class="arrow">↓</span>`;
     btn.onclick = () => { document.querySelectorAll("#log li[hidden]").forEach((li) => (li.hidden = false)); btn.hidden = true; };
   }
 
   // ---------- kartta ----------
   if (window.L) {
-    const map = L.map("map", { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    const map = L.map("map", { zoomControl: true, scrollWheelZoom: false });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 12, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     const pts = (f0, f1, n = 80) => Array.from({ length: n + 1 }, (_, i) => { const p = interp(A, B, f0 + ((f1 - f0) * i) / n); return [p.lat, p.lon]; });
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
-    const full = L.polyline(pts(0, 1), { color: "#64748b", weight: 3, dashArray: "6 8", opacity: 0.8 }).addTo(map);
-    if (frac > 0) L.polyline(pts(0, frac), { color: accent, weight: 6, opacity: 0.95 }).addTo(map);
+    const full = L.polyline(pts(0, 1), { color: "#6d6863", weight: 2, dashArray: "4 7", opacity: 0.9 }).addTo(map);
+    const doneLine = L.polyline([], { color: "#141414", weight: 5, opacity: 0.95, lineCap: "round" }).addTo(map);
+    L.circleMarker([A.lat, A.lon], { radius: 6, color: "#141414", fillColor: "#141414", fillOpacity: 1, weight: 2 }).bindTooltip(A.name).addTo(map);
     stops.forEach((s) => {
       const reached = s.km <= done;
-      L.circleMarker([s.lat, s.lon], { radius: s === B ? 7 : 5, color: reached ? "#15803d" : "#475569", fillColor: reached ? "#22c55e" : "#fff", fillOpacity: 1, weight: 2 })
+      L.circleMarker([s.lat, s.lon], { radius: s === B ? 7 : 5, color: reached ? "#5e7d5a" : "#6d6863", fillColor: reached ? "#5e7d5a" : "#f6f3f1", fillOpacity: 1, weight: 1.5 })
         .bindTooltip(`${esc(s.name)} · ${fmtKm(s.km, 0)}`).addTo(map);
     });
-    L.circleMarker([A.lat, A.lon], { radius: 6, color: "#475569", fillColor: "#475569", fillOpacity: 1 }).bindTooltip(A.name).addTo(map);
-    const me = interp(A, B, frac);
-    L.marker([me.lat, me.lon], { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) })
+    const faceIcon = L.divIcon({ className: "map-face", html: faceHtml(), iconSize: [56, 56], iconAnchor: [28, 28] });
+    const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
       .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
-    map.fitBounds(full.getBounds(), { padding: [20, 20] });
+    map.fitBounds(full.getBounds(), { padding: [30, 30] });
+
+    // Piirrä kuljettu matka ja liu'uta naama paikalleen, kun kartta tulee näkyviin
+    let played = false;
+    const play = () => {
+      if (played) return; played = true;
+      animate((x) => {
+        const f = frac * x;
+        doneLine.setLatLngs(f > 0 ? pts(0, f, Math.max(2, Math.round(80 * f))) : []);
+        const p = interp(A, B, f);
+        me.setLatLng([p.lat, p.lon]);
+      }, 2200, 200);
+    };
+    if ("IntersectionObserver" in window && !reduceMotion) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { play(); io.disconnect(); } }, { threshold: 0.35 });
+      io.observe($("map"));
+    } else play();
+  }
+
+  // ---------- juhlinta: uusi etappi ohitettu ----------
+  const last = entries[entries.length - 1];
+  const fresh = last && passed.filter((s) => reachedOn(s.km) === last.t);
+  if (fresh && fresh.length) {
+    const s = fresh[fresh.length - 1];
+    const key = `juhlittu:${s.name}`;
+    if (!store.get(key)) {
+      store.set(key, "1");
+      setTimeout(() => { confetti(); toast(s === B ? "Perillä Nuorgamissa!" : `Ohitettu: ${s.name}`); }, 2400);
+    }
+  }
+
+  function toast(text) {
+    const el = document.createElement("div");
+    el.className = "toast"; el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5200);
+  }
+  function confetti() {
+    if (reduceMotion) return;
+    const box = document.createElement("div");
+    box.className = "confetti";
+    const colors = ["#141414", "#5e7d5a", "#a2493f", "#c9a66b", "#8a9bb0"];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--r", Math.random() * 720 - 360 + "deg");
+      p.style.animationDuration = 2.4 + Math.random() * 2 + "s";
+      p.style.animationDelay = Math.random() * 0.8 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 5500);
   }
 })();

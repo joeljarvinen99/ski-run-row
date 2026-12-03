@@ -7,73 +7,81 @@
   <meta name="description" content="Juosten, hiihtäen ja soutaen Helsingistä Nuorgamiin linnuntietä, 1110 km, 31.3.2027 mennessä.">
   <meta property="og:title" content="Helsinki → Nuorgam, 1110 km">
   <meta property="og:description" content="Juosten, hiihtäen ja soutaen linnuntietä 31.3.2027 mennessä. Katso missä mennään.">
-  <meta name="theme-color" content="#0f1b2d">
+  <meta name="theme-color" content="#eeeae7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Sorts+Mill+Goudy:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <h1>Helsinki <span class="arrow">→</span> Nuorgam</h1>
-    <p class="sub" id="sub">Juoksu, hiihto ja soutu linnuntietä</p>
+  <header class="top enter">
+    <div class="kicker" style="--d:.05s">Talvihaaste · 1110 km linnuntietä</div>
+    <h1 style="--d:.15s">Helsinki <span class="arrow">→</span><br>Nuorgam</h1>
+    <p class="sub" id="sub" style="--d:.3s">Juosten, hiihtäen ja soutaen.</p>
   </header>
 
-  <main>
-    <section class="card hero">
-      <div class="big"><span id="kmDone">–</span><span class="unit"> / <span id="kmGoal">1110</span> km</span></div>
-      <div class="bar"><div class="bar-fill" id="barFill"></div><div class="bar-target" id="barTarget" title="Tavoitetahti tänään"></div></div>
-      <div class="hero-meta">
-        <span id="pct">–</span>
-        <span id="dayInfo">–</span>
+  <main class="enter">
+    <section class="card hero" style="--d:.4s">
+      <div class="big"><span id="kmDone">0</span><span class="unit"> / <span id="kmGoal">1110</span> km</span></div>
+      <div class="track" id="track">
+        <div class="track-fill" id="trackFill"></div>
+        <div class="track-target" id="trackTarget"><span>tavoite</span></div>
+        <div class="track-face" id="trackFace"></div>
       </div>
+      <div class="track-ends"><span>Helsinki</span><span>Nuorgam</span></div>
+      <div class="hero-meta"><span id="pct">–</span><span id="dayInfo">–</span></div>
+      <div class="segs" id="segs"></div>
     </section>
 
-    <section class="card status" id="statusCard">
+    <section class="card status" style="--d:.5s">
+      <h2>Tahti</h2>
       <div class="status-head">
         <span class="badge" id="statusBadge">–</span>
         <span id="statusText"></span>
       </div>
       <dl class="stats">
         <div><dt>Tavoite tänään</dt><dd id="sTarget">–</dd></div>
-        <div><dt>Tarvittava tahti nyt</dt><dd id="sNeed">–</dd></div>
-        <div><dt>Toteutunut tahti</dt><dd id="sAvg">–</dd></div>
+        <div><dt>Tarvittava tahti</dt><dd id="sNeed">–</dd></div>
+        <div><dt>Toteutunut</dt><dd id="sAvg">–</dd></div>
         <div><dt>Ennuste maaliin</dt><dd id="sEta">–</dd></div>
       </dl>
       <p class="fine" id="sFine"></p>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.6s">
       <h2>Missä mennään</h2>
       <p class="where" id="where">–</p>
       <div id="map" aria-label="Kartta reitistä Helsingistä Nuorgamiin"></div>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.7s">
       <h2>Välitavoitteet</h2>
-      <ul class="milestones" id="milestones"></ul>
+      <ul class="rows" id="milestones"></ul>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.75s">
       <h2>Etapit</h2>
-      <ol class="stops" id="stops"></ol>
+      <ol class="rows" id="stops"></ol>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.8s">
       <h2>Viikot</h2>
       <p class="fine">Viikkotavoite <span id="weekTarget">–</span> km (katkoviiva). Alla viikkonumerot.</p>
       <div class="weeks" id="weeks"></div>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.85s">
       <h2>Lajit</h2>
       <div class="split" id="split"></div>
       <ul class="legend" id="legend"></ul>
     </section>
 
-    <section class="card">
+    <section class="card" style="--d:.9s">
       <h2>Kirjaukset</h2>
       <ul class="log" id="log"></ul>
-      <button class="more" id="showAll" hidden></button>
+      <button class="btn" id="showAll" hidden></button>
     </section>
   </main>
 

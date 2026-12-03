@@ -198,27 +198,28 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 }
 .drop summary:hover .chev { background: var(--bg); }
 .drop[open] .chev { transform: rotate(180deg); }
-.drop[open] .rows { margin-top: 14px; border-top: 1px solid var(--line); }
-.drop[open] .rows li { animation: riseIn .45s cubic-bezier(.2,.7,.2,1) backwards; }
+.drop[open] .rows, .drop[open] .log { margin-top: 14px; border-top: 1px solid var(--line); }
+.drop[open] .rows li, .drop[open] .log li { animation: riseIn .45s cubic-bezier(.2,.7,.2,1) backwards; }
 @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
 .drop[open] .rows li:first-child { padding-top: 11px; }
-.drop[open] .rows li:nth-child(1) { animation-delay: 0.03s; }
-.drop[open] .rows li:nth-child(2) { animation-delay: 0.06s; }
-.drop[open] .rows li:nth-child(3) { animation-delay: 0.09s; }
-.drop[open] .rows li:nth-child(4) { animation-delay: 0.12s; }
-.drop[open] .rows li:nth-child(5) { animation-delay: 0.15s; }
-.drop[open] .rows li:nth-child(6) { animation-delay: 0.18s; }
-.drop[open] .rows li:nth-child(7) { animation-delay: 0.21s; }
-.drop[open] .rows li:nth-child(8) { animation-delay: 0.24s; }
-.drop[open] .rows li:nth-child(9) { animation-delay: 0.27s; }
-.drop[open] .rows li:nth-child(10) { animation-delay: 0.30s; }
-.drop[open] .rows li:nth-child(11) { animation-delay: 0.33s; }
-.drop[open] .rows li:nth-child(12) { animation-delay: 0.36s; }
-.drop[open] .rows li:nth-child(13) { animation-delay: 0.39s; }
-.drop[open] .rows li:nth-child(14) { animation-delay: 0.42s; }
-.drop[open] .rows li:nth-child(15) { animation-delay: 0.45s; }
-.drop[open] .rows li:nth-child(16) { animation-delay: 0.48s; }
-.drop[open] .rows li:nth-child(17) { animation-delay: 0.51s; }
+.drop[open] .log li:first-child { padding-top: 14px; }
+.drop[open] :is(.rows, .log) li:nth-child(1) { animation-delay: 0.03s; }
+.drop[open] :is(.rows, .log) li:nth-child(2) { animation-delay: 0.06s; }
+.drop[open] :is(.rows, .log) li:nth-child(3) { animation-delay: 0.09s; }
+.drop[open] :is(.rows, .log) li:nth-child(4) { animation-delay: 0.12s; }
+.drop[open] :is(.rows, .log) li:nth-child(5) { animation-delay: 0.15s; }
+.drop[open] :is(.rows, .log) li:nth-child(6) { animation-delay: 0.18s; }
+.drop[open] :is(.rows, .log) li:nth-child(7) { animation-delay: 0.21s; }
+.drop[open] :is(.rows, .log) li:nth-child(8) { animation-delay: 0.24s; }
+.drop[open] :is(.rows, .log) li:nth-child(9) { animation-delay: 0.27s; }
+.drop[open] :is(.rows, .log) li:nth-child(10) { animation-delay: 0.30s; }
+.drop[open] :is(.rows, .log) li:nth-child(11) { animation-delay: 0.33s; }
+.drop[open] :is(.rows, .log) li:nth-child(12) { animation-delay: 0.36s; }
+.drop[open] :is(.rows, .log) li:nth-child(13) { animation-delay: 0.39s; }
+.drop[open] :is(.rows, .log) li:nth-child(14) { animation-delay: 0.42s; }
+.drop[open] :is(.rows, .log) li:nth-child(15) { animation-delay: 0.45s; }
+.drop[open] :is(.rows, .log) li:nth-child(16) { animation-delay: 0.48s; }
+.drop[open] :is(.rows, .log) li:nth-child(17) { animation-delay: 0.51s; }
 
 /* Paikannimet juoksevassa tekstissä tavallisilla kirjaimilla (Cinzelissä ei ole pieniä kirjaimia) */
 .where b, .drop-sum b { font-family: var(--body); font-weight: normal; letter-spacing: 0; font-size: inherit; }

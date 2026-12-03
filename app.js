@@ -201,7 +201,7 @@
     : `${prevStop ? `Ohitettu viimeksi <b>${esc(prevStop.name)}</b>. ` : `Lähtö <b>${esc(A.name)}</b>. `}Seuraavana <b>${esc(nextStop.name)}</b>, matkaa ${fmtKm(nextStop.km - done)}.`;
 
   // ---------- välitavoitteet ----------
-  let nextMsMarked = false;
+  let nextMsMarked = false, msSum = "";
   $("milestones").innerHTML = ms.map((t) => {
     const km = msKm(t);
     const r = reachedOn(km);
@@ -211,11 +211,16 @@
     else {
       const dl = daysBetween(today, t) + (loggedToday ? 0 : 1);
       side = `${fmtKm(Math.max(0, km - done))} jäljellä<br>${fmt(Math.max(0, km - done) / Math.max(1, dl))} km/pv`;
-      if (!nextMsMarked) { cls = "next"; nextMsMarked = true; }
+      if (!nextMsMarked) {
+        cls = "next"; nextMsMarked = true;
+        msSum = `seuraava ${fiDate(t)} · ${fmtKm(km, 0)}, ${fmt(Math.max(0, km - done) / Math.max(1, dl))} km/pv`;
+      }
     }
     const near = stops.reduce((a, s) => (Math.abs(s.km - km) < Math.abs(a.km - km) ? s : a));
     return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${fiDate(t, true)} · ${fmtKm(km, 0)}</b><small>${t === end ? esc(B.name) : `lähin etappi: ${esc(near.name)}`}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
+  const msDone = ms.filter((t) => { const r = reachedOn(msKm(t)); return r && r <= t; }).length;
+  $("msSum").textContent = `${msDone} / ${ms.length} saavutettu` + (msSum ? ` · ${msSum}` : "");
 
   // ---------- lajit ----------
   $("split").innerHTML = sports.map((k) => `<span data-w="${done ? (bySport[k] / done) * 100 : 0}" style="background:${cfg.sports[k].color}"></span>`).join("");
@@ -226,6 +231,10 @@
 
   // ---------- kirjaukset ----------
   const feelStyle = (f) => f >= 7 ? "background:var(--ok-bg);color:var(--ok)" : f <= 3 ? "background:var(--bad-bg);color:var(--bad)" : "background:var(--bg);color:var(--muted)";
+  const lastE = entries[entries.length - 1];
+  $("logSum").textContent = lastE
+    ? `${entries.length} kirjausta · viimeisin ${fiDate(lastE.t)} · ${fmtKm(lastE.km, 2)}`
+    : "Ei vielä kirjauksia";
   const SHOW = 10;
   $("log").innerHTML = [...entries].reverse().map((e, i) => {
     const chips = sports.filter((k) => e[k]).map((k) => `<span class="chip"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label} ${fmt(e[k] / 1000, 2)} km</span>`).join("");

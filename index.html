@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Sorts+Mill+Goudy:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <style>[hidden] { display: none !important; }</style>
 </head>
 <body>
@@ -55,8 +55,13 @@
     </section>
 
     <section class="card" style="--d:.7s">
-      <h2>Välitavoitteet</h2>
-      <ul class="rows" id="milestones"></ul>
+      <details class="drop">
+        <summary>
+          <div class="drop-text"><h2>Välitavoitteet</h2><span class="drop-sum" id="msSum">–</span></div>
+          <span class="chev" aria-hidden="true"></span>
+        </summary>
+        <ul class="rows" id="milestones"></ul>
+      </details>
     </section>
 
     <section class="card" style="--d:.75s">
@@ -76,15 +81,20 @@
     </section>
 
     <section class="card" style="--d:.9s">
-      <h2>Kirjaukset</h2>
-      <ul class="log" id="log"></ul>
-      <button class="btn" id="showAll" hidden></button>
+      <details class="drop">
+        <summary>
+          <div class="drop-text"><h2>Kirjaukset</h2><span class="drop-sum" id="logSum">–</span></div>
+          <span class="chev" aria-hidden="true"></span>
+        </summary>
+        <ul class="log" id="log"></ul>
+        <button class="btn" id="showAll" hidden></button>
+      </details>
     </section>
   </main>
 
   <footer class="foot">Karttadata © OpenStreetMap.</footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

@@ -65,10 +65,11 @@
   let cfg, log;
   try {
     const bust = `?v=${Date.now()}`;
-    [cfg, log] = await Promise.all([
-      fetch("data/config.json" + bust).then((r) => r.json()),
-      fetch("data/log.json" + bust).then((r) => r.json()),
-    ]);
+    const getJson = (url) => fetch(url + bust).then((r) => {
+      if (!r.ok) throw new Error(`${url} puuttuu (HTTP ${r.status})`);
+      return r.json().catch((err) => { throw new Error(`${url} ei ole validia JSONia (${err.message})`); });
+    });
+    [cfg, log] = await Promise.all([getJson("data/config.json"), getJson("data/log.json")]);
   } catch (e) {
     document.querySelector("main").innerHTML = `<p class="card err">Datan lataus epäonnistui: ${esc(e.message)}</p>`;
     return;
@@ -82,8 +83,16 @@
   const today = helsinkiToday();
   const dayIdx = Math.max(0, Math.min(totalDays, daysBetween(start, today) + 1));
 
+  // Matkat luvuiksi ("2500" → 2500), jottei merkkijono liimaudu summaan.
+  // Tulevaisuuteen päivätyt (kirjoitusvirhe) ja päivämäärättömät kirjaukset jätetään pois.
   const entries = log
-    .map((e) => ({ ...e, t: parseDate(e.date), km: sports.reduce((s, k) => s + (e[k] || 0), 0) / 1000 }))
+    .map((e) => {
+      const n = { ...e, t: parseDate(String(e.date || "")) };
+      for (const k of sports) if (k in n) n[k] = Number(n[k]) || 0;
+      n.km = sports.reduce((s, k) => s + (n[k] || 0), 0) / 1000;
+      return n;
+    })
+    .filter((e) => Number.isFinite(e.t) && e.t <= today)
     .sort((a, b) => a.t - b.t);
   const done = entries.reduce((s, e) => s + e.km, 0);
   const bySport = Object.fromEntries(sports.map((k) => [k, entries.reduce((s, e) => s + (e[k] || 0), 0) / 1000]));
@@ -147,7 +156,7 @@
 
   // ---------- tahti ----------
   const diff = done - targetToday;
-  const daysLeft = Math.max(0, totalDays - dayIdx + (loggedToday ? 0 : 1));
+  const daysLeft = today > end ? 0 : Math.max(0, totalDays - dayIdx + (loggedToday ? 0 : 1));
   const left = Math.max(0, goal - done);
   const need = daysLeft > 0 ? left / daysLeft : Infinity;
   const avg = dayIdx > 0 ? done / dayIdx : 0;
@@ -174,6 +183,7 @@
   else if (recentRate > 0) {
     const eta = today + Math.ceil(left / recentRate) * DAY;
     etaTxt = fiDate(eta, true);
+    if (eta > end) { $("sEta").classList.add("late"); $("sEta").title = `Tavoitepäivän ${fiDate(end, true)} jälkeen`; }
   }
   $("sEta").textContent = etaTxt;
 
@@ -303,6 +313,8 @@
       const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { play(); io.disconnect(); } }, { threshold: 0.35 });
       io.observe($("map"));
     } else play();
+  } else {
+    $("map").innerHTML = `<p class="map-err">Kartta ei latautunut. Kokeile päivittää sivu.</p>`;
   }
 
   // ---------- juhlinta: uusi etappi ohitettu ----------

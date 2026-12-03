@@ -120,7 +120,7 @@
     ? `<div class="thought" title="${esc(lastNote)}"><span class="t-text">${esc(lastNote)}</span><i class="t-d1"></i><i class="t-d2"></i></div>`
     : "";
 
-  const faceTitle = lastFeel != null ? `Olet tässä · fiilis ${lastFeel}/10` : "Olet tässä";
+  const faceTitle = lastFeel != null ? `Joel on tässä · fiilis ${lastFeel}/10` : "Joel on tässä";
   const faceHtml = () => faceUrl
     ? `<img class="face" src="${esc(faceUrl)}" alt="${faceTitle}" title="${faceTitle}">`
     : `<div class="face ph" role="img" aria-label="${faceTitle}">J</div>`;
@@ -231,9 +231,8 @@
     };
   }
 
-  const nextEta = nextStop && etaFor(nextStop.km);
   $("stopsSum").innerHTML = nextStop
-    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>, ${fmtKm(nextStop.km - done)}${nextEta ? ` · arvio ${fiDate(nextEta, nextEta > end)}` : ""}`
+    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>`
     : `Kaikki ${stops.length} etappia ohitettu`;
 
   $("where").innerHTML = done >= goal
@@ -253,7 +252,7 @@
       side = `${fmtKm(Math.max(0, km - done))} jäljellä<br>${fmt(Math.max(0, km - done) / Math.max(1, dl))} km/pv`;
       if (!nextMsMarked) {
         cls = "next"; nextMsMarked = true;
-        msSum = `seuraava ${fiDate(t)} · ${fmtKm(km, 0)}, ${fmt(Math.max(0, km - done) / Math.max(1, dl))} km/pv`;
+        msSum = `seuraava ${fiDate(t)}`;
       }
     }
     const near = stops.reduce((a, s) => (Math.abs(s.km - km) < Math.abs(a.km - km) ? s : a));
@@ -273,7 +272,7 @@
   const feelStyle = (f) => f >= 7 ? "background:var(--ok-bg);color:var(--ok)" : f <= 3 ? "background:var(--bad-bg);color:var(--bad)" : "background:var(--bg);color:var(--muted)";
   const lastE = entries[entries.length - 1];
   $("logSum").textContent = lastE
-    ? `${entries.length} kirjausta · viimeisin ${fiDate(lastE.t)} · ${fmtKm(lastE.km, 2)}`
+    ? `${entries.length} kirjausta · viimeisin ${fiDate(lastE.t)}`
     : "Ei vielä kirjauksia";
   const SHOW = 10;
   $("log").innerHTML = [...entries].reverse().map((e, i) => {
@@ -305,7 +304,7 @@
     });
     const faceIcon = L.divIcon({ className: "map-face", html: faceHtml() + bubbleHtml(), iconSize: [68, 68], iconAnchor: [34, 40] });
     const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
-      .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
+      .bindPopup(`<b>Joel on tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
 
     // Oletuksena lähialue: reitin pätkä 60 km taaksepäin ja 150 km eteenpäin sekä seuraava etappi.
     // Kiinteä ikkuna pitää zoomauksen samana, vaikka etappien välit vaihtelevat. Nappi vaihtaa koko reittiin.

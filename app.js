@@ -302,14 +302,17 @@
     const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
       .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
 
-    // Oletuksena lähialue (edellinen etappi, nykyinen paikka, seuraava etappi); nappi vaihtaa koko reittiin
-    const here = interp(A, B, frac);
-    const from = prevStop || A, to = nextStop || B;
-    const nearBounds = L.latLngBounds([[from.lat, from.lon], [here.lat, here.lon], [to.lat, to.lon]]);
+    // Oletuksena lähialue: reitin pätkä 60 km taaksepäin ja 150 km eteenpäin sekä seuraava etappi.
+    // Kiinteä ikkuna pitää zoomauksen samana, vaikka etappien välit vaihtelevat. Nappi vaihtaa koko reittiin.
+    const NEAR_BACK_KM = 60, NEAR_AHEAD_KM = 150;
+    const p0 = interp(A, B, Math.max(0, done - NEAR_BACK_KM) / goal);
+    const p1 = interp(A, B, Math.min(goal, done + NEAR_AHEAD_KM) / goal);
+    const to = nextStop || B;
+    const nearBounds = L.latLngBounds([[p0.lat, p0.lon], [p1.lat, p1.lon], [to.lat, to.lon]]);
     let showFull = done >= goal;
     const fitView = (anim) => showFull
       ? map.fitBounds(full.getBounds(), { padding: [30, 30], animate: anim && !reduceMotion })
-      : map.fitBounds(nearBounds, { padding: [60, 60], maxZoom: 10, animate: anim && !reduceMotion });
+      : map.fitBounds(nearBounds, { padding: [40, 40], maxZoom: 8, animate: anim && !reduceMotion });
     fitView(false);
     if (done < goal) {
       const Toggle = L.Control.extend({

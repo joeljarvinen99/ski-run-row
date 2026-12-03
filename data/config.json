@@ -3,7 +3,27 @@
   "goalKm": 1110,
   "startDate": "2026-11-23",
   "endDate": "2027-03-31",
-  "face": "img/naama.jpg",
+  "faces": {
+    "_ohje": "Naama valitaan viimeisimmän fiiliksen (1-10) mukaan. default = kun fiilistä ei ole kirjattu.",
+    "default": "img/naama-perus.png",
+    "byFeeling": [
+      {
+        "min": 1,
+        "max": 3,
+        "src": "img/naama-vihrea.png"
+      },
+      {
+        "min": 4,
+        "max": 7,
+        "src": "img/naama-perus.png"
+      },
+      {
+        "min": 8,
+        "max": 10,
+        "src": "img/naama-punainen.png"
+      }
+    ]
+  },
   "sports": {
     "juoksu": {
       "label": "Juoksu",

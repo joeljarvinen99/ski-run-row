@@ -60,7 +60,7 @@ h2 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: va
 .track-target { position: absolute; top: -30px; width: 1px; height: 42px; background: var(--bad); }
 .track-target span { top: auto; }
 .track-target span { position: absolute; bottom: 45px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; color: var(--bad); font-style: italic; }
-.track-face { position: absolute; top: 50%; left: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: 1; }
+.track-face { position: absolute; top: 50%; left: 0; width: 58px; height: 58px; margin: -33px 0 0 -29px; z-index: 1; }
 .track-ends { display: flex; justify-content: space-between; font-family: var(--title); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 30px; }
 .hero-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 16px; margin-top: 4px; font-style: italic; }
 
@@ -74,15 +74,14 @@ h2 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: va
 .seg.now .bar i { background: var(--muted); }
 .seg small { display: block; margin-top: 6px; font-family: var(--title); font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
 
-/* ---------- naama ---------- */
+/* ---------- naama (leikattu pää, kuten visan kuvat) ---------- */
 .face {
-  width: 100%; height: 100%; border-radius: 50%;
-  background: var(--card) center 30% / cover no-repeat;
-  border: 3px solid var(--card);
-  box-shadow: 0 0 0 1.5px var(--ink), 0 8px 16px rgba(0,0,0,.18);
-  display: grid; place-items: center;
-  font-family: var(--title); font-size: 18px; color: var(--ink);
+  display: block; width: 100%; height: 100%; object-fit: contain;
   animation: dropIn .9s cubic-bezier(.2,.8,.2,1.15) both, bob 5s ease-in-out .9s infinite;
+}
+.face.ph {
+  border-radius: 50%; background: var(--card); border: 1.5px solid var(--ink);
+  display: grid; place-items: center; font-family: var(--title); font-size: 18px;
 }
 
 /* ---------- tahti ---------- */
@@ -102,8 +101,7 @@ h2 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: va
 #map .leaflet-tile-pane { filter: grayscale(1) sepia(.18) contrast(.92) brightness(1.04); }
 .leaflet-container { font-family: var(--body); }
 .leaflet-tooltip { font-family: var(--body); font-size: 14px; border-radius: 8px; border-color: var(--line); background: var(--card); color: var(--ink); box-shadow: 0 4px 10px rgba(0,0,0,.08); }
-.map-face { width: 56px; height: 56px; }
-.map-face .face { animation: dropIn .9s cubic-bezier(.2,.8,.2,1.15) both, bob 5s ease-in-out .9s infinite, pulse 2.4s ease-out 1.2s infinite; }
+.map-face { width: 68px; height: 68px; }
 
 /* ---------- listat ---------- */
 ul, ol { list-style: none; margin: 0; padding: 0; }

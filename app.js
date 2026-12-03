@@ -99,17 +99,21 @@
   const targetToday = goal * (dayIdx / totalDays);
   const loggedToday = entries.some((e) => e.t === today);
 
-  // ---------- naama ----------
+  // ---------- naama (vaihtuu viimeisimmän fiiliksen mukaan) ----------
+  const lastFeel = [...entries].reverse().find((e) => e.fiilis != null)?.fiilis ?? null;
+  const faceCfg = cfg.faces || {};
+  const faceSrc = (lastFeel != null && (faceCfg.byFeeling || []).find((f) => lastFeel >= f.min && lastFeel <= f.max)?.src) || faceCfg.default || null;
   const faceUrl = await new Promise((res) => {
-    if (!cfg.face) return res(null);
+    if (!faceSrc) return res(null);
     const img = new Image();
-    img.onload = () => res(cfg.face);
+    img.onload = () => res(faceSrc);
     img.onerror = () => res(null);
-    img.src = cfg.face;
+    img.src = faceSrc;
   });
+  const faceTitle = lastFeel != null ? `Olet tässä · fiilis ${lastFeel}/10` : "Olet tässä";
   const faceHtml = () => faceUrl
-    ? `<div class="face" style="background-image:url('${esc(faceUrl)}')" role="img" aria-label="Olet tässä"></div>`
-    : `<div class="face" role="img" aria-label="Olet tässä">J</div>`;
+    ? `<img class="face" src="${esc(faceUrl)}" alt="${faceTitle}" title="${faceTitle}">`
+    : `<div class="face ph" role="img" aria-label="${faceTitle}">J</div>`;
 
   // ---------- hero ----------
   $("kmGoal").textContent = fmt(goal, 0);
@@ -267,7 +271,7 @@
       L.circleMarker([s.lat, s.lon], { radius: s === B ? 7 : 5, color: reached ? "#5e7d5a" : "#6d6863", fillColor: reached ? "#5e7d5a" : "#f6f3f1", fillOpacity: 1, weight: 1.5 })
         .bindTooltip(`${esc(s.name)} · ${fmtKm(s.km, 0)}`).addTo(map);
     });
-    const faceIcon = L.divIcon({ className: "map-face", html: faceHtml(), iconSize: [56, 56], iconAnchor: [28, 28] });
+    const faceIcon = L.divIcon({ className: "map-face", html: faceHtml(), iconSize: [68, 68], iconAnchor: [34, 40] });
     const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
       .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
     map.fitBounds(full.getBounds(), { padding: [30, 30] });

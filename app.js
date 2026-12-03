@@ -159,7 +159,6 @@
     badge.textContent = `−${fmtKm(-diff)}`; badge.className = "badge bad";
     $("statusText").textContent = "Jäljessä tavoitetahdista.";
   }
-  $("sTarget").textContent = fmtKm(targetToday);
   $("sNeed").textContent = isFinite(need) ? `${fmt(need)} km/pv` : "–";
   $("sAvg").textContent = `${fmt(avg)} km/pv`;
   let etaTxt = "–", fine = `Tasainen tavoitetahti on ${fmt(perDay)} km/pv eli ${fmt(perDay * 7)} km/vko.`;

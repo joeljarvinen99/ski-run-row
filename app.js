@@ -3,7 +3,8 @@
   const R = 6371.0;
   const DAY = 86400000;
   const ANIM_MS = 1800;
-  const $ = (id) => document.getElementById(id);
+  // Puuttuva elementti (esim. välimuistissa vanha index.html) ei saa kaataa koko sivua
+  const $ = (id) => document.getElementById(id) || document.createElement("div");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- apufunktiot ----------

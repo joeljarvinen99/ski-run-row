@@ -23,7 +23,7 @@
   </header>
 
   <main class="enter">
-    <section class="card hero" style="--d:.4s">
+    <section class="card hero" style="--d:0.40s">
       <div class="big"><span id="kmDone">0</span><span class="unit"> / <span id="kmGoal">1110</span> km</span></div>
       <div class="track" id="track">
         <div class="track-fill" id="trackFill"></div>
@@ -35,7 +35,7 @@
       <div class="segs" id="segs"></div>
     </section>
 
-    <section class="card status" style="--d:.5s">
+    <section class="card status" style="--d:0.50s">
       <h2>Tahti</h2>
       <div class="status-head">
         <span class="badge" id="statusBadge">–</span>
@@ -49,13 +49,19 @@
       </dl>
     </section>
 
-    <section class="card" style="--d:.6s">
+    <section class="card" style="--d:0.60s">
       <h2>Missä mennään</h2>
       <p class="where" id="where">–</p>
       <div id="map" aria-label="Kartta reitistä Helsingistä Nuorgamiin"></div>
     </section>
 
-    <section class="card" style="--d:.7s">
+    <section class="card" style="--d:0.70s">
+      <h2>Lajit</h2>
+      <div class="split" id="split"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <section class="card" style="--d:0.75s">
       <details class="drop">
         <summary>
           <div class="drop-text"><h2>Välitavoitteet</h2><span class="drop-sum" id="msSum">–</span></div>
@@ -65,7 +71,7 @@
       </details>
     </section>
 
-    <section class="card" style="--d:.75s">
+    <section class="card" style="--d:0.80s">
       <details class="drop">
         <summary>
           <div class="drop-text"><h2>Etapit</h2><span class="drop-sum" id="stopsSum">–</span></div>
@@ -75,13 +81,7 @@
       </details>
     </section>
 
-    <section class="card" style="--d:.85s">
-      <h2>Lajit</h2>
-      <div class="split" id="split"></div>
-      <ul class="legend" id="legend"></ul>
-    </section>
-
-    <section class="card" style="--d:.9s">
+    <section class="card" style="--d:0.85s">
       <details class="drop">
         <summary>
           <div class="drop-text"><h2>Kirjaukset</h2><span class="drop-sum" id="logSum">–</span></div>

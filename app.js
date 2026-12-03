@@ -12,6 +12,7 @@
   const fmtKm = (n, d = 1) => `${fmt(n, d)} km`;
   const parseDate = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
   const fiDate = (t, year = false) => { const d = new Date(t); return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${year ? d.getUTCFullYear() : ""}`; };
+  const WEEKDAYS = ["su", "ma", "ti", "ke", "to", "pe", "la"];
   const MONTHS = ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"];
   const daysBetween = (a, b) => Math.round((b - a) / DAY);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -187,6 +188,63 @@
   }
   $("sEta").textContent = etaTxt;
 
+  // ---------- viikot (ma–su, rajattu haasteen aikaan) ----------
+  const dow = (t) => (new Date(t).getUTCDay() + 6) % 7; // ma = 0
+  const isoWeek = (t) => {
+    const thu = t + (3 - dow(t)) * DAY; // saman viikon torstai ratkaisee vuoden
+    const jan4 = Date.UTC(new Date(thu).getUTCFullYear(), 0, 4);
+    return 1 + Math.round((thu - (jan4 + (3 - dow(jan4)) * DAY)) / (7 * DAY));
+  };
+  const weeks = [];
+  for (let ws = start - dow(start) * DAY; ws <= end; ws += 7 * DAY) {
+    const a = Math.max(ws, start), b = Math.min(ws + 6 * DAY, end);
+    const es = entries.filter((e) => e.t >= a && e.t <= b);
+    const state = b < today ? "past" : a > today ? "future" : "now";
+    weeks.push({
+      a, b, state, wk: isoWeek(ws),
+      km: es.reduce((s, e) => s + e.km, 0),
+      per: Object.fromEntries(sports.map((k) => [k, es.reduce((s, e) => s + (e[k] || 0), 0) / 1000])),
+      target: perDay * (daysBetween(a, b) + 1),
+      soFar: state === "now" ? perDay * (daysBetween(a, today) + 1) : null,
+    });
+  }
+  const yMax = Math.max(...weeks.map((w) => Math.max(w.km, w.target))) * 1.15;
+  const yPct = (v) => (v / yMax) * 100;
+  const curWk = weeks.findIndex((w) => w.state === "now");
+  $("weeks").innerHTML = weeks.map((w, i) =>
+    `<button type="button" class="wk-col ${w.state}" data-i="${i}" aria-label="Viikko ${w.wk}: ${fmtKm(w.km)}, tavoite ${fmtKm(w.target)}">` +
+    `<span class="wk-tgt" style="bottom:${yPct(w.target)}%"></span><span class="wk-bar" data-h="${yPct(w.km)}"></span></button>`
+  ).join("");
+  // Akselilla joka neljäs viikko ja valittu viikko (naapurit piiloon, etteivät numerot mene päällekkäin)
+  const drawAxis = (sel) => {
+    $("wkAxis").innerHTML = weeks.map((w, i) => {
+      const show = i === sel || (i % 4 === 0 && Math.abs(i - sel) > 1);
+      return `<span class="${i === sel ? "sel" : ""}">${show ? w.wk : ""}</span>`;
+    }).join("");
+  };
+  setTimeout(() => document.querySelectorAll("#weeks .wk-bar").forEach((el) => (el.style.height = `${el.dataset.h}%`)), 800);
+
+  const showWeek = (i) => {
+    const w = weeks[i];
+    document.querySelectorAll("#weeks .wk-col").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
+    drawAxis(i);
+    const parts = sports.filter((k) => w.per[k] > 0).map((k, j) => `${j ? cfg.sports[k].label.toLowerCase() : cfg.sports[k].label} ${fmt(w.per[k])}`);
+    let tail;
+    if (w.state === "future") tail = `Tavoite ${fmtKm(w.target)}.`;
+    else if (w.state === "now") tail = `Tavoite ${fmtKm(w.target)}, tahdissa olisi nyt ${fmtKm(w.soFar)}.`;
+    else if (w.km >= w.target) tail = `Tavoite ${fmtKm(w.target)} ylittyi.`;
+    else tail = `Tavoitteesta ${fmtKm(w.target)} jäi ${fmtKm(w.target - w.km)}.`;
+    $("wkDetail").innerHTML = `<b>Viikko ${w.wk}</b> · ${fiDate(w.a)}–${fiDate(w.b)} · ${fmtKm(w.km)}` +
+      `<small>${parts.length ? parts.join(" · ") + " km. " : ""}${tail}</small>`;
+  };
+  let selWk = curWk >= 0 ? curWk : today > end ? weeks.length - 1 : 0;
+  showWeek(selWk);
+  const wkEl = $("weeks");
+  wkEl.addEventListener("click", (ev) => { const c = ev.target.closest(".wk-col"); if (c) { selWk = +c.dataset.i; showWeek(selWk); } });
+  wkEl.addEventListener("focusin", (ev) => { const c = ev.target.closest(".wk-col"); if (c) { selWk = +c.dataset.i; showWeek(selWk); } });
+  wkEl.addEventListener("mouseover", (ev) => { const c = ev.target.closest(".wk-col"); if (c) showWeek(+c.dataset.i); });
+  wkEl.addEventListener("mouseleave", () => showWeek(selWk));
+
   // ---------- etapit ----------
   const A = cfg.start, B = cfg.finish;
   const routeKm = dist(A, B);
@@ -197,15 +255,37 @@
   const nextStop = stops.find((s) => s.km > done);
   const passed = stops.filter((s) => s.km <= done);
   const prevStop = passed[passed.length - 1];
-  $("stops").innerHTML = stops.map((s) => {
+  // Arvioitu saapumispäivä viimeisen 14 päivän tahdilla (sama kuin "Ennuste maaliin")
+  const etaFor = (km) => (recentRate > 0 ? today + Math.ceil((km - done) / recentRate) * DAY : null);
+  const etaHtml = (km) => {
+    const t = etaFor(km);
+    if (t == null) return "";
+    return t > end ? `<span class="late">~ ${fiDate(t, true)}</span>` : `~ ${fiDate(t)}`;
+  };
+  // Oletuksena näkyvät viimeksi ohitettu ja kolme seuraavaa, loput napin takana
+  const firstShown = nextStop ? Math.max(0, passed.length - 1) : 0;
+  const lastShown = nextStop ? passed.length + 2 : stops.length - 1;
+  $("stops").innerHTML = stops.map((s, i) => {
     const r = s.km <= done ? reachedOn(s.km) : null;
     const cls = r ? "done" : s === nextStop ? "next" : "future";
-    const side = r ? `✓ ${fiDate(r)}` : `${fmtKm(s.km - done)}<br>jäljellä`;
-    return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${esc(s.name)}</b><small>${fmtKm(s.km, 0)}</small></span><span class="li-side">${side}</span></li>`;
+    const side = r ? `✓ ${fiDate(r)}` : `${fmtKm(s.km - done)} jäljellä${etaHtml(s.km) ? `<br>${etaHtml(s.km)}` : ""}`;
+    const hide = i < firstShown || i > lastShown;
+    return `<li class="${cls}${i === firstShown ? " lead" : ""}"${hide ? " hidden" : ""}><span class="dot"></span><span class="li-main"><b>${esc(s.name)}</b><small>${fmtKm(s.km, 0)}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
+  const hiddenStops = stops.length - (lastShown - firstShown + 1);
+  if (hiddenStops > 0) {
+    const btn = $("stopsAll");
+    btn.hidden = false;
+    btn.innerHTML = `Näytä kaikki ${stops.length} <span class="arrow">↓</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll("#stops li").forEach((li) => { li.hidden = false; li.classList.remove("lead"); });
+      btn.hidden = true;
+    };
+  }
 
+  const nextEta = nextStop && etaFor(nextStop.km);
   $("stopsSum").innerHTML = nextStop
-    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>, ${fmtKm(nextStop.km - done)}`
+    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>, ${fmtKm(nextStop.km - done)}${nextEta ? ` · arvio ${fiDate(nextEta, nextEta > end)}` : ""}`
     : `Kaikki ${stops.length} etappia ohitettu`;
 
   $("where").innerHTML = done >= goal
@@ -238,7 +318,7 @@
   $("split").innerHTML = sports.map((k) => `<span data-w="${done ? (bySport[k] / done) * 100 : 0}" style="background:${cfg.sports[k].color}"></span>`).join("");
   setTimeout(() => document.querySelectorAll("#split span").forEach((el) => (el.style.width = `${el.dataset.w}%`)), 900);
   $("legend").innerHTML = sports.map((k) =>
-    `<li><div class="lbl"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label}</div><div class="val">${fmt(bySport[k])}</div><div class="pct">${fmt(done ? (bySport[k] / done) * 100 : 0, 0)} % · km</div></li>`
+    `<li><div class="lbl"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label}</div><div class="val">${fmt(bySport[k])} <span class="u">km</span></div><div class="pct">${fmt(done ? (bySport[k] / done) * 100 : 0, 0)} %</div></li>`
   ).join("");
 
   // ---------- kirjaukset ----------
@@ -251,7 +331,7 @@
   $("log").innerHTML = [...entries].reverse().map((e, i) => {
     const chips = sports.filter((k) => e[k]).map((k) => `<span class="chip"><span class="sw" style="background:${cfg.sports[k].color}"></span>${cfg.sports[k].label} ${fmt(e[k] / 1000, 2)} km</span>`).join("");
     const feel = e.fiilis != null ? `<span class="feel" style="${feelStyle(e.fiilis)}">Fiilis ${e.fiilis}/10</span>` : "";
-    return `<li${i >= SHOW ? " hidden" : ""}><div class="log-head"><b>${fiDate(e.t, true)} · ${fmtKm(e.km, 2)}</b>${feel}</div><div class="chips">${chips}</div>${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</li>`;
+    return `<li${i >= SHOW ? " hidden" : ""}><div class="log-head"><b>${WEEKDAYS[new Date(e.t).getUTCDay()]} ${fiDate(e.t)} · ${fmtKm(e.km, 2)}</b>${feel}</div><div class="chips">${chips}</div>${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</li>`;
   }).join("") || `<li>Ei vielä kirjauksia.</li>`;
   if (entries.length > SHOW) {
     const btn = $("showAll");
@@ -278,7 +358,31 @@
     const faceIcon = L.divIcon({ className: "map-face", html: faceHtml() + bubbleHtml(), iconSize: [68, 68], iconAnchor: [34, 40] });
     const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
       .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
-    map.fitBounds(full.getBounds(), { padding: [30, 30] });
+
+    // Oletuksena lähialue (edellinen etappi, nykyinen paikka, seuraava etappi); nappi vaihtaa koko reittiin
+    const here = interp(A, B, frac);
+    const from = prevStop || A, to = nextStop || B;
+    const nearBounds = L.latLngBounds([[from.lat, from.lon], [here.lat, here.lon], [to.lat, to.lon]]);
+    let showFull = done >= goal;
+    const fitView = (anim) => showFull
+      ? map.fitBounds(full.getBounds(), { padding: [30, 30], animate: anim && !reduceMotion })
+      : map.fitBounds(nearBounds, { padding: [60, 60], maxZoom: 10, animate: anim && !reduceMotion });
+    fitView(false);
+    if (done < goal) {
+      const Toggle = L.Control.extend({
+        options: { position: "topright" },
+        onAdd() {
+          const b = L.DomUtil.create("button", "map-toggle");
+          b.type = "button";
+          const label = () => (b.textContent = showFull ? "Lähialue" : "Koko reitti");
+          label();
+          L.DomEvent.disableClickPropagation(b);
+          b.addEventListener("click", () => { showFull = !showFull; label(); fitView(true); });
+          return b;
+        },
+      });
+      new Toggle().addTo(map);
+    }
 
     // Käännä ajatuskupla vasemmalle, jos se ei mahdu kartalle oikealle puolelle
     const fitBubble = (ll = me.getLatLng()) => {

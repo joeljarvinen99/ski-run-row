@@ -145,13 +145,18 @@
     if (t > start) ms.push(t);
   }
   ms.push(end);
-  const msKm = (t) => Math.min(goal, goal * ((daysBetween(start, t) + 1) / totalDays));
+  const msKm = (t) => Math.min(goal, goal * ((daysBetween(start, t) + 1) / totalDays)); // kumulatiivinen tavoite päivään t
+  // Jokainen palkki: kuukauden aikana kirjatut km suhteessa kuukauden omaan tavoitteeseen
+  // (kuukauden päivät haasteen sisällä × päivätahti).
   $("segs").innerHTML = ms.map((t, i) => {
-    const lo = i ? msKm(ms[i - 1]) : 0, hi = msKm(t);
-    const fill = Math.max(0, Math.min(1, (done - lo) / (hi - lo)));
-    const r = reachedOn(hi);
-    const cls = r && r <= t ? "ok" : t < today ? "bad" : (i === 0 || ms[i - 1] < today) ? "now" : "";
-    return `<div class="seg ${cls}" title="${fiDate(t, true)}: ${fmtKm(hi, 0)}"><div class="bar"><i data-w="${fill * 100}"></i></div><small>${MONTHS[new Date(t).getUTCMonth()]}</small></div>`;
+    const from = i ? ms[i - 1] + DAY : start;
+    const target = (daysBetween(from, t) + 1) * perDay;
+    const km = entries.filter((e) => e.t >= from && e.t <= t).reduce((s, e) => s + e.km, 0);
+    const fill = Math.min(1, km / target);
+    const started = from <= today;
+    const cls = km >= target - 1e-9 ? "ok" : t < today ? "bad" : started ? "now" : "";
+    const label = started ? `${fmt(km, 0)}/${fmt(target, 0)}` : `/${fmt(target, 0)}`;
+    return `<div class="seg ${cls}" title="${MONTHS[new Date(t).getUTCMonth()]}kuu: ${fmtKm(km)} / ${fmtKm(target, 0)}"><div class="bar"><i data-w="${fill * 100}"></i></div><small>${MONTHS[new Date(t).getUTCMonth()]}</small><span class="seg-km">${label}</span></div>`;
   }).join("");
   setTimeout(() => document.querySelectorAll("#segs i").forEach((el) => (el.style.width = `${el.dataset.w}%`)), 700);
 

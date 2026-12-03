@@ -20,13 +20,6 @@
     if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return parseDate(q);
     return parseDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(new Date()));
   };
-  const isoWeek = (t) => {
-    const d = new Date(t);
-    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3);
-    const firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
-    return 1 + Math.round(((d - firstThu) / DAY - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
-  };
-  const mondayOf = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* ei tallennusta */ } },
@@ -221,22 +214,6 @@
     const near = stops.reduce((a, s) => (Math.abs(s.km - km) < Math.abs(a.km - km) ? s : a));
     return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${fiDate(t, true)} · ${fmtKm(km, 0)}</b><small>${t === end ? esc(B.name) : `lähin etappi: ${esc(near.name)}`}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
-
-  // ---------- viikot ----------
-  const weekTarget = perDay * 7;
-  $("weekTarget").textContent = fmt(weekTarget);
-  const weeks = [];
-  for (let w = mondayOf(start); w <= Math.min(today, end); w += 7 * DAY) {
-    const es = entries.filter((e) => e.t >= w && e.t < w + 7 * DAY);
-    weeks.push({ w, total: es.reduce((s, e) => s + e.km, 0), parts: sports.map((k) => es.reduce((s, e) => s + (e[k] || 0), 0) / 1000) });
-  }
-  const maxW = Math.max(weekTarget * 1.25, ...weeks.map((x) => x.total));
-  const plotH = 160 - 18 - 20 - 18;
-  $("weeks").innerHTML = weeks.map((x, i) => {
-    const h = (x.total / maxW) * plotH;
-    const segs = x.parts.map((p, j) => p > 0 ? `<span style="height:${(p / x.total) * 100}%;background:${cfg.sports[sports[j]].color}"></span>` : "").join("");
-    return `<div class="wk"><span class="wk-val">${fmt(x.total, 0)}</span><div class="wk-bar" style="height:${Math.max(h, 2)}px;--d:${0.9 + i * 0.06}s">${segs}</div><span class="wk-lbl">${isoWeek(x.w)}</span></div>`;
-  }).join("") + `<div class="wk-line" style="bottom:${21 + (weekTarget / maxW) * plotH}px"></div>`;
 
   // ---------- lajit ----------
   $("split").innerHTML = sports.map((k) => `<span data-w="${done ? (bySport[k] / done) * 100 : 0}" style="background:${cfg.sports[k].color}"></span>`).join("");

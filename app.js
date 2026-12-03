@@ -117,7 +117,6 @@
 
   // ---------- hero ----------
   $("kmGoal").textContent = fmt(goal, 0);
-  $("sub").textContent = `Juosten, hiihtäen ja soutaen ${fiDate(start, true)}–${fiDate(end, true)}.`;
   $("pct").textContent = `${fmt(frac * 100)} % matkasta`;
   $("dayInfo").textContent = today < start ? `Alkaa ${fiDate(start, true)}` : today > end ? "Aika päättyi" : `Päivä ${dayIdx} / ${totalDays}`;
   $("trackTarget").style.left = `${Math.min(targetToday / goal, 1) * 100}%`;

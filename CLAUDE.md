@@ -20,7 +20,7 @@ Lisää `data/log.json`-taulukkoon yksi olio per salikäynti:
 
 - Matkat **metreinä** kokonaislukuina. Lajit: `juoksu`, `hiihto`, `soutu` (hiihto = SkiErg tms.). Jätä puuttuvat lajit pois.
 - Jos käyttäjä antaa luvun ilman yksikköä ja se on yli 100, se on metrejä (muistion tapa: "soutu 3000"). Pienet luvut (esim. "4,2") ovat kilometrejä.
-- `fiilis` 1–10 ja `note` vapaa teksti ovat valinnaisia.
+- `fiilis` 1–10 ja `note` vapaa teksti ovat valinnaisia. Viimeisin `note` näkyy kartalla ajatuskuplana naaman vieressä (pitkä teksti katkeaa neljän rivin jälkeen).
 - Päivä oletuksena tänään (Suomen aika), ellei käyttäjä sano muuta.
 - Pidä taulukko päivämääräjärjestyksessä. Jos samalle päivälle on jo rivi samasta käynnistä, kysy, lisätäänkö vai korvataanko.
 - Tarkista, että JSON on validi (`python3 -m json.tool data/log.json`).

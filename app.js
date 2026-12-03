@@ -104,6 +104,12 @@
     img.onerror = () => res(null);
     img.src = faceSrc;
   });
+  // Ajatuskupla kartalle: viimeisin kirjattu sanallinen kommentti
+  const lastNote = [...entries].reverse().find((e) => e.note && String(e.note).trim())?.note ?? null;
+  const bubbleHtml = () => lastNote
+    ? `<div class="thought" title="${esc(lastNote)}"><span class="t-text">${esc(lastNote)}</span><i class="t-d1"></i><i class="t-d2"></i></div>`
+    : "";
+
   const faceTitle = lastFeel != null ? `Olet tässä · fiilis ${lastFeel}/10` : "Olet tässä";
   const faceHtml = () => faceUrl
     ? `<img class="face" src="${esc(faceUrl)}" alt="${faceTitle}" title="${faceTitle}">`
@@ -249,15 +255,33 @@
       L.circleMarker([s.lat, s.lon], { radius: s === B ? 7 : 5, color: reached ? "#5e7d5a" : "#6d6863", fillColor: reached ? "#5e7d5a" : "#f6f3f1", fillOpacity: 1, weight: 1.5 })
         .bindTooltip(`${esc(s.name)} · ${fmtKm(s.km, 0)}`).addTo(map);
     });
-    const faceIcon = L.divIcon({ className: "map-face", html: faceHtml(), iconSize: [68, 68], iconAnchor: [34, 40] });
+    const faceIcon = L.divIcon({ className: "map-face", html: faceHtml() + bubbleHtml(), iconSize: [68, 68], iconAnchor: [34, 40] });
     const me = L.marker([A.lat, A.lon], { icon: faceIcon, zIndexOffset: 1000 })
       .bindPopup(`<b>Olet tässä</b><br>${fmtKm(done)} / ${fmtKm(goal, 0)}`).addTo(map);
     map.fitBounds(full.getBounds(), { padding: [30, 30] });
+
+    // Käännä ajatuskupla vasemmalle, jos se ei mahdu kartalle oikealle puolelle
+    const fitBubble = (ll = me.getLatLng()) => {
+      const el = me.getElement()?.querySelector(".thought");
+      if (!el) return;
+      const x = map.latLngToContainerPoint(ll).x;
+      const w = map.getSize().x;
+      el.style.maxWidth = "";
+      const bw = el.offsetWidth;
+      const roomR = w - x - 74 + 34 - 8, roomL = x - 74 + 34 - 8; // tila kuplalle kummallakin puolella
+      const flip = bw > roomR && roomL > roomR;
+      el.classList.toggle("flip", flip);
+      const room = flip ? roomL : roomR;
+      if (bw > room) el.style.maxWidth = `${Math.max(90, room)}px`;
+    };
+    map.on("zoomend moveend resize", () => fitBubble());
 
     // Piirrä kuljettu matka ja liu'uta naama paikalleen, kun kartta tulee näkyviin
     let played = false;
     const play = () => {
       if (played) return; played = true;
+      const endP = interp(A, B, frac);
+      fitBubble(L.latLng(endP.lat, endP.lon)); // päätä kuplan puoli valmiiksi lopullisen sijainnin mukaan
       animate((x) => {
         const f = frac * x;
         doneLine.setLatLngs(f > 0 ? pts(0, f, Math.max(2, Math.round(80 * f))) : []);

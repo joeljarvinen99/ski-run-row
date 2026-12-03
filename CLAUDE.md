@@ -34,6 +34,10 @@ Sivu päivittyy, kun muutos on main-haarassa (GitHub Pages julkaisee sen noin mi
 
 Commitin tekijänä ei saa näkyä käyttäjän henkilökohtainen sähköpostiosoite.
 
+## Välimuisti
+
+GitHub Pages ja puhelimen selain pitävät `style.css`:n ja `app.js`:n välimuistissa. Kun muutat jompaakumpaa, nosta versionumeroa `index.html`:ssä (`style.css?v=N` ja `app.js?v=N`), muuten käyttäjä voi nähdä uuden HTML:n vanhalla tyylillä ja koodilla.
+
 ## Testaus
 
 `python3 -m http.server` repon juuressa ja avaa `http://localhost:8000/`. Päivän voi simuloida: `?today=2027-01-15`.

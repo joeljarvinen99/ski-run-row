@@ -161,16 +161,13 @@
   }
   $("sNeed").textContent = isFinite(need) ? `${fmt(need)} km/pv` : "–";
   $("sAvg").textContent = `${fmt(avg)} km/pv`;
-  let etaTxt = "–", fine = `Tasainen tavoitetahti on ${fmt(perDay)} km/pv eli ${fmt(perDay * 7)} km/vko.`;
+  let etaTxt = "–";
   if (done >= goal) etaTxt = "Valmis";
   else if (recentRate > 0) {
     const eta = today + Math.ceil(left / recentRate) * DAY;
     etaTxt = fiDate(eta, true);
-    fine += ` Ennuste perustuu viimeisen ${win} päivän tahtiin (${fmt(recentRate)} km/pv).`;
-    if (eta > end) fine += ` Ehtiäksesi tarvitset loppuajan ${fmt(need * 7)} km/vko.`;
   }
   $("sEta").textContent = etaTxt;
-  $("sFine").textContent = fine;
 
   // ---------- etapit ----------
   const A = cfg.start, B = cfg.finish;

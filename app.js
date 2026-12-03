@@ -188,63 +188,6 @@
   }
   $("sEta").textContent = etaTxt;
 
-  // ---------- viikot (ma–su, rajattu haasteen aikaan) ----------
-  const dow = (t) => (new Date(t).getUTCDay() + 6) % 7; // ma = 0
-  const isoWeek = (t) => {
-    const thu = t + (3 - dow(t)) * DAY; // saman viikon torstai ratkaisee vuoden
-    const jan4 = Date.UTC(new Date(thu).getUTCFullYear(), 0, 4);
-    return 1 + Math.round((thu - (jan4 + (3 - dow(jan4)) * DAY)) / (7 * DAY));
-  };
-  const weeks = [];
-  for (let ws = start - dow(start) * DAY; ws <= end; ws += 7 * DAY) {
-    const a = Math.max(ws, start), b = Math.min(ws + 6 * DAY, end);
-    const es = entries.filter((e) => e.t >= a && e.t <= b);
-    const state = b < today ? "past" : a > today ? "future" : "now";
-    weeks.push({
-      a, b, state, wk: isoWeek(ws),
-      km: es.reduce((s, e) => s + e.km, 0),
-      per: Object.fromEntries(sports.map((k) => [k, es.reduce((s, e) => s + (e[k] || 0), 0) / 1000])),
-      target: perDay * (daysBetween(a, b) + 1),
-      soFar: state === "now" ? perDay * (daysBetween(a, today) + 1) : null,
-    });
-  }
-  const yMax = Math.max(...weeks.map((w) => Math.max(w.km, w.target))) * 1.15;
-  const yPct = (v) => (v / yMax) * 100;
-  const curWk = weeks.findIndex((w) => w.state === "now");
-  $("weeks").innerHTML = weeks.map((w, i) =>
-    `<button type="button" class="wk-col ${w.state}" data-i="${i}" aria-label="Viikko ${w.wk}: ${fmtKm(w.km)}, tavoite ${fmtKm(w.target)}">` +
-    `<span class="wk-tgt" style="bottom:${yPct(w.target)}%"></span><span class="wk-bar" data-h="${yPct(w.km)}"></span></button>`
-  ).join("");
-  // Akselilla joka neljäs viikko ja valittu viikko (naapurit piiloon, etteivät numerot mene päällekkäin)
-  const drawAxis = (sel) => {
-    $("wkAxis").innerHTML = weeks.map((w, i) => {
-      const show = i === sel || (i % 4 === 0 && Math.abs(i - sel) > 1);
-      return `<span class="${i === sel ? "sel" : ""}">${show ? w.wk : ""}</span>`;
-    }).join("");
-  };
-  setTimeout(() => document.querySelectorAll("#weeks .wk-bar").forEach((el) => (el.style.height = `${el.dataset.h}%`)), 800);
-
-  const showWeek = (i) => {
-    const w = weeks[i];
-    document.querySelectorAll("#weeks .wk-col").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
-    drawAxis(i);
-    const parts = sports.filter((k) => w.per[k] > 0).map((k, j) => `${j ? cfg.sports[k].label.toLowerCase() : cfg.sports[k].label} ${fmt(w.per[k])}`);
-    let tail;
-    if (w.state === "future") tail = `Tavoite ${fmtKm(w.target)}.`;
-    else if (w.state === "now") tail = `Tavoite ${fmtKm(w.target)}, tahdissa olisi nyt ${fmtKm(w.soFar)}.`;
-    else if (w.km >= w.target) tail = `Tavoite ${fmtKm(w.target)} ylittyi.`;
-    else tail = `Tavoitteesta ${fmtKm(w.target)} jäi ${fmtKm(w.target - w.km)}.`;
-    $("wkDetail").innerHTML = `<b>Viikko ${w.wk}</b> · ${fiDate(w.a)}–${fiDate(w.b)} · ${fmtKm(w.km)}` +
-      `<small>${parts.length ? parts.join(" · ") + " km. " : ""}${tail}</small>`;
-  };
-  let selWk = curWk >= 0 ? curWk : today > end ? weeks.length - 1 : 0;
-  showWeek(selWk);
-  const wkEl = $("weeks");
-  wkEl.addEventListener("click", (ev) => { const c = ev.target.closest(".wk-col"); if (c) { selWk = +c.dataset.i; showWeek(selWk); } });
-  wkEl.addEventListener("focusin", (ev) => { const c = ev.target.closest(".wk-col"); if (c) { selWk = +c.dataset.i; showWeek(selWk); } });
-  wkEl.addEventListener("mouseover", (ev) => { const c = ev.target.closest(".wk-col"); if (c) showWeek(+c.dataset.i); });
-  wkEl.addEventListener("mouseleave", () => showWeek(selWk));
-
   // ---------- etapit ----------
   const A = cfg.start, B = cfg.finish;
   const routeKm = dist(A, B);

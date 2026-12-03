@@ -197,6 +197,10 @@
     return `<li class="${cls}"><span class="dot"></span><span class="li-main"><b>${esc(s.name)}</b><small>${fmtKm(s.km, 0)}</small></span><span class="li-side">${side}</span></li>`;
   }).join("");
 
+  $("stopsSum").innerHTML = nextStop
+    ? `${passed.length} / ${stops.length} ohitettu · seuraavana <b>${esc(nextStop.name)}</b>, ${fmtKm(nextStop.km - done)}`
+    : `Kaikki ${stops.length} etappia ohitettu`;
+
   $("where").innerHTML = done >= goal
     ? `Perillä Nuorgamissa!`
     : `${prevStop ? `Ohitettu viimeksi <b>${esc(prevStop.name)}</b>. ` : `Lähtö <b>${esc(A.name)}</b>. `}Seuraavana <b>${esc(nextStop.name)}</b>, matkaa ${fmtKm(nextStop.km - done)}.`;

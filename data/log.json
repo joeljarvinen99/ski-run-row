@@ -4,5 +4,7 @@
   { "date": "2026-11-27", "juoksu": 4200 },
   { "date": "2026-11-30", "juoksu": 5000, "hiihto": 2500, "soutu": 2500 },
   { "date": "2026-12-01", "soutu": 1300, "juoksu": 1400 },
-  { "date": "2026-12-03", "hiihto": 3000, "juoksu": 2450, "soutu": 1800, "note": "noni cama" }
+  { "date": "2026-12-03", "hiihto": 3000, "juoksu": 2450, "soutu": 1800, "note": "noni cama" },
+  { "date": "2026-12-06", "juoksu": 3000, "soutu": 3000, "hiihto": 500 },
+  { "date": "2026-12-07", "soutu": 10000, "juoksu": 2000, "hiihto": 1750, "note": "Maistuu!" }
 ]

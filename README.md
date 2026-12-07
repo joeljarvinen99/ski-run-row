@@ -1,6 +1,6 @@
 # ski-run-row
 
-**Helsinki → Nuorgam:** juosten, hiihtäen ja soutaen linnuntietä **1110 km** aikavälillä 23.11.2026–31.3.2027. Treenit tehdään salilla pätkissä, ja seurantasivu näyttää, missä kohtaa Suomea ollaan menossa ja ollaanko aikataulussa.
+**Helsinki → Nuorgam:** juosten, hiihtäen ja soutaen linnuntietä **1110 km** aikavälillä 23.11.2026–30.4.2027. Treenit tehdään salilla pätkissä, ja seurantasivu näyttää, missä kohtaa Suomea ollaan menossa ja ollaanko aikataulussa.
 
 👉 **https://joeljarvinen99.github.io/ski-run-row/**
 

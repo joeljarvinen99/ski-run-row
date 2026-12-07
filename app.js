@@ -169,7 +169,7 @@
   }
   $("sNeed").textContent = isFinite(need) ? `${fmt(need)} km/pv` : "–";
   $("sAvg").textContent = `${fmt(avg)} km/pv`;
-  const calDaysLeft = daysBetween(today, end); // kalenteripäiviä 31.3. asti, tätä päivää ei lasketa
+  const calDaysLeft = daysBetween(today, end); // kalenteripäiviä loppupäivään asti, tätä päivää ei lasketa
   $("sDays").textContent = calDaysLeft > 0 ? String(calDaysLeft) : calDaysLeft === 0 ? "Viimeinen" : "0";
   let etaTxt = "–";
   if (done >= goal) etaTxt = "Valmis";

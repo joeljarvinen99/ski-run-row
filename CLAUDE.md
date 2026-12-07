@@ -24,7 +24,7 @@ Lisää `data/log.json`-taulukkoon yksi olio per salikäynti:
 - Päivä oletuksena tänään (Suomen aika), ellei käyttäjä sano muuta.
 - Pidä taulukko päivämääräjärjestyksessä. Jos samalle päivälle on jo rivi samasta käynnistä, kysy, lisätäänkö vai korvataanko.
 - Tarkista, että JSON on validi (`python3 -m json.tool data/log.json`).
-- Kerro lopuksi lyhyesti: uusi kokonaismatka, ero tavoitetahtiin ja seuraava etappi. Laske ne samoin kuin `app.js` (tavoite tänään = 1110 × päivä_nro / 129, missä päivä 1 = 23.11.2026).
+- Kerro lopuksi lyhyesti: uusi kokonaismatka, ero tavoitetahtiin ja seuraava etappi. Laske ne samoin kuin `app.js` (tavoite tänään = 1110 × päivä_nro / 159, missä päivä 1 = 23.11.2026 ja viimeinen päivä 30.4.2027).
 
 ## Julkaisu
 

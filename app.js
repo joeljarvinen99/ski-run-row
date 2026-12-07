@@ -129,7 +129,11 @@
   $("kmGoal").textContent = fmt(goal, 0);
   $("pct").textContent = `${fmt(frac * 100)} % matkasta`;
   $("dayInfo").textContent = today < start ? `Alkaa ${fiDate(start, true)}` : today > end ? "Aika päättyi" : `Päivä ${dayIdx} / ${totalDays}`;
-  $("trackTarget").style.left = `${Math.min(targetToday / goal, 1) * 100}%`;
+  const targetPct = Math.min(targetToday / goal, 1) * 100;
+  $("trackTarget").style.left = `${targetPct}%`;
+  // Teksti ei saa mennä kortin reunan yli alussa tai lopussa
+  $("trackTarget").classList.toggle("at-start", targetPct < 12);
+  $("trackTarget").classList.toggle("at-end", targetPct > 88);
   $("trackFace").innerHTML = faceHtml();
   animate((x) => {
     $("kmDone").textContent = fmt(done * x);

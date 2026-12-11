@@ -8,5 +8,6 @@
   { "date": "2026-12-06", "juoksu": 3000, "soutu": 3000, "hiihto": 500 },
   { "date": "2026-12-07", "soutu": 10000, "juoksu": 2000, "hiihto": 1750, "fiilis": 8, "note": "Maistuu!" },
   { "date": "2026-12-08", "juoksu": 4000, "fiilis": 9 },
-  { "date": "2026-12-10", "soutu": 6100, "hiihto": 2700, "fiilis": 8, "note": "jess" }
+  { "date": "2026-12-10", "soutu": 6100, "hiihto": 2700, "fiilis": 8, "note": "jess" },
+  { "date": "2026-12-11", "soutu": 18000, "hiihto": 11000, "juoksu": 13195, "fiilis": 10, "note": "aissaa!!" }
 ]

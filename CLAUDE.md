@@ -5,7 +5,7 @@ Staattinen sivu (GitHub Pages, main-haaran juuri), ei build-vaihetta. Tiedostot:
 - `index.html`, `style.css`, `app.js` – sivu. Leaflet ladataan cdnjs:stä, karttatiilet OpenStreetMapista.
 - `data/config.json` – tavoite (km), alku- ja loppupäivä, lajit ja värit, reitin etapit (koordinaatit). Etappien km-kohdat lasketaan koordinaateista automaattisesti.
 - `data/log.json` – kirjaukset. **Tätä tiedostoa päivitetään eniten.**
-- `img/kuvake-180.png` (Koti-valikon kuvake) ja `img/favicon-64.png` (välilehden kuvake) on tehty tiedostosta `img/naama-perus.png`.
+- `img/kuvake-180.png` (Koti-valikon kuvake) ja `img/favicon-64.png` (välilehden kuvake) on tehty tiedostosta `img/naama-punainen.png`.
 - `img/naama-*.png` – leikatut päät (läpinäkyvä tausta, ei varjoja). Kartalla ja edistymispalkissa näkyvä naama valitaan viimeisimmän kirjatun fiiliksen mukaan: 1–3 vihreä lippis, 4–7 ilman lippistä, 8–10 punainen lippis (`faces` tiedostossa `data/config.json`). Ilman fiilistä käytetään lippiksetöntä.
 - Ilme on otettu käyttäjän visasta: paperisävy `#eeeae7`, Cinzel-otsikot, Sorts Mill Goudy -leipäteksti, ei tummaa tilaa.
 

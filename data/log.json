@@ -11,5 +11,6 @@
   { "date": "2026-12-10", "soutu": 6100, "hiihto": 2700, "fiilis": 8, "note": "jess" },
   { "date": "2026-12-11", "soutu": 18000, "hiihto": 11000, "juoksu": 13195, "fiilis": 10, "note": "aissaa!!" },
   { "date": "2026-12-14", "hiihto": 2000, "soutu": 2000, "fiilis": 7, "note": "ihan jees" },
-  { "date": "2026-12-15", "soutu": 13000, "juoksu": 8100, "fiilis": 10, "note": "puolikas cama" }
+  { "date": "2026-12-15", "soutu": 13000, "juoksu": 8100, "fiilis": 10, "note": "puolikas cama" },
+  { "date": "2026-12-18", "soutu": 2000, "hiihto": 700, "fiilis": 4, "note": "nihee meno" }
 ]
